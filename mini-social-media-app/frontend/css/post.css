@@ -1,0 +1,22 @@
+/* ============ Single Post Page ============ */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: 14px;
+}
+
+.back-link:hover {
+  color: var(--color-primary);
+}
+
+#single-post-container .post-card {
+  margin-bottom: 20px;
+}
+
+#single-post-container .post-comments {
+  display: block;
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Social · Post</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/post.css" />
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">🌐 <span class="brand-text">Mini Social</span></a>
+      <div class="nav-right" id="nav-right"></div>
+    </div>
+  </nav>
+
+  <!-- ===== Single Post Page ===== -->
+  <main class="page-container">
+    <a href="index.html" class="back-link">&larr; Back to feed</a>
+    <div id="single-post-container">
+      <p class="muted-text">Loading post...</p>
+    </div>
+  </main>
+
+  <!-- ===== Auth Modal (Login / Sign Up) ===== -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Log In</h2>
+        <button class="modal-close" id="auth-modal-close">&times;</button>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Log In</button>
+        <p class="auth-switch-text">Don't have an account? <a href="#" id="show-register-link">Sign up</a></p>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <div class="form-group">
+          <label for="register-username">Username</label>
+          <input type="text" id="register-username" minlength="3" maxlength="30" required />
+        </div>
+        <div class="form-group">
+          <label for="register-name">Full Name</label>
+          <input type="text" id="register-name" required />
+        </div>
+        <div class="form-group">
+          <label for="register-email">Email</label>
+          <input type="email" id="register-email" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="register-password">Password</label>
+          <input type="password" id="register-password" minlength="6" required autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign Up</button>
+        <p class="auth-switch-text">Already have an account? <a href="#" id="show-login-link">Log in</a></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/comments.js"></script>
+  <script src="js/posts.js"></script>
+  <script>
+    // ==========================================================================
+    // Inline page script for post.html - loads a single post by ?id= query param
+    // and renders it using the shared createPostCardHTML()/attachPostCardListeners()
+    // helpers from posts.js, then opens the comment thread by default.
+    // ==========================================================================
+    function getPostIdFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('id');
+    }
+
+    async function loadSinglePost() {
+      const postId = getPostIdFromQuery();
+      const container = document.getElementById('single-post-container');
+
+      if (!postId) {
+        container.innerHTML = '<p class="muted-text error-text">No post specified.</p>';
+        return;
+      }
+
+      try {
+        const post = await apiRequest(`/posts/${postId}`);
+        container.innerHTML = createPostCardHTML(post);
+        attachPostCardListeners(container);
+
+        // Auto-expand the comment thread on the single post page
+        const commentsSection = document.querySelector(`[data-comments-section="${postId}"]`);
+        if (commentsSection) {
+          commentsSection.classList.remove('hidden');
+          loadComments(postId);
+        }
+      } catch (err) {
+        container.innerHTML = `<p class="muted-text error-text">Failed to load post: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSinglePost);
+  </script>
+</body>
+</html>
